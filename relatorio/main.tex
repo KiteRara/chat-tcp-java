@@ -16,6 +16,7 @@
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+\usepackage[colorlinks=true, urlcolor=accentblue, linkcolor=black, plainpages=false]{hyperref}
 
 % Estilo compacto e limpo para o trecho de log
 \definecolor{logbg}{RGB}{247,248,250}
@@ -72,6 +73,8 @@
         \vspace{0.8cm}
         Felipe Alves\\
         Gabriel Cardoso % Ajuste os nomes dos integrantes, se necessário
+        \vspace{1.2cm}\\
+        {\small Repositório: \url{https://github.com/KiteRara/chat-tcp-java}}
     \end{center}
 
     \vspace{1cm}
@@ -84,6 +87,7 @@
 
 % ===================== SUMÁRIO =====================
 \newpage
+\pagenumbering{roman}
 \tableofcontents
 \thispagestyle{empty}
 
@@ -351,5 +355,8 @@ Durante o desenvolvimento e os testes entre máquinas distintas, a principal dif
 Em termos de limitações do projeto atual, destacam-se: (i) ausência de histórico persistente de mensagens, usuários que entram depois não visualizam o que foi enviado enquanto estavam desconectados (cenário inclusive percebido durante os testes); (ii) metadados de autoria de arquivos não são persistidos entre reinicializações do servidor (arquivos pré-existentes na pasta passam a exibir autor \texttt{servidor}); (iii) a comunicação ocorre em texto claro sobre TCP puro, sem criptografia TLS; e (iv) a barra de progresso na interface gráfica é compartilhada entre transferências, exibindo a atualização mais recente quando há mais de um envio/download simultâneo.
 
 Como melhorias futuras, e o que faríamos diferente em uma evolução para produção, incluiríamos criptografia com \texttt{SSLSocket}/TLS, um banco leve (como SQLite) para persistir histórico de chat e metadados dos arquivos, controle de cancelamento/retomada (\textit{resume}) de transferências interrompidas e um painel com barras de progresso individuais por arquivo transferido.
+
+\vspace{6pt}
+\noindent\textbf{Repositório do código-fonte:} \url{https://github.com/KiteRara/chat-tcp-java}
 
 \end{document}
