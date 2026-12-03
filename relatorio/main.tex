@@ -1,0 +1,355 @@
+\documentclass[a4paper, 12pt]{article}
+
+\usepackage[portuguese]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[top=1.9cm, bottom=1.9cm, left=2.2cm, right=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+
+% Estilo compacto e limpo para o trecho de log
+\definecolor{logbg}{RGB}{247,248,250}
+\definecolor{logborder}{RGB}{200,206,214}
+\definecolor{accentblue}{RGB}{25,85,165}
+\definecolor{accentteal}{RGB}{20,115,95}
+\definecolor{accentamber}{RGB}{175,95,10}
+
+\lstset{
+    basicstyle=\ttfamily\fontsize{6.6pt}{7.8pt}\selectfont,
+    backgroundcolor=\color{logbg},
+    frame=single,
+    rulecolor=\color{logborder},
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=flexible,
+    keepspaces=true,
+    xleftmargin=4pt,
+    xrightmargin=4pt,
+    aboveskip=4pt,
+    belowskip=4pt,
+    literate=
+      {á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+      {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+      {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+      {Ú}{{\'U}}1 {Ç}{{\c{C}}}1 {—}{{---}}1
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ===================== CAPA (PADRÃO UEMG) =====================
+\begin{titlepage}
+    \begin{center}
+        \begin{figure}[!htb]
+            \centering
+            \IfFileExists{Imagens/3-LOGOMARCA_UEMG.png}{%
+                \includegraphics[scale=0.09]{Imagens/3-LOGOMARCA_UEMG.png}%
+            }{%
+                \fbox{\parbox[c][2.0cm][c]{5.5cm}{\centering\small\textbf{UEMG}\\{\scriptsize (Coloque \texttt{Imagens/3-LOGOMARCA\_UEMG.png})}}}%
+            }
+        \end{figure}
+        \large{Universidade do Estado de Minas Gerais -- Campus Divinópolis}\\
+        \large{Engenharia da Computação}\\
+        \vspace{15pt}
+        \vspace{80pt}
+        \textbf{\LARGE{Sistema Cliente-Servidor de Chat em Grupo e Compartilhamento de Arquivos via Sockets TCP}}
+    \end{center}
+
+    \begin{center}
+        \vspace{0.8cm}
+        Felipe Alves\\
+        Gabriel Cardoso % Ajuste os nomes dos integrantes, se necessário
+    \end{center}
+
+    \vspace{1cm}
+    \begin{center}
+        \vspace{\fill}
+        Divinópolis -- MG\\
+        Dezembro de 2026
+    \end{center}
+\end{titlepage}
+
+% ===================== SUMÁRIO =====================
+\newpage
+\tableofcontents
+\thispagestyle{empty}
+
+% ===================== CORPO TÉCNICO (3 A 5 PÁGINAS) =====================
+\newpage
+\pagenumbering{arabic}
+
+\section{Arquitetura do Sistema}
+
+O sistema foi desenvolvido em \textbf{Java} (JDK padrão, sem bibliotecas externas), estruturado em três pacotes principais: \texttt{br.com.chat.protocol} (camada compartilhada de protocolo e \textit{framing}), \texttt{br.com.chat.server} (servidor TCP multithread, armazenamento central e auditoria) e \texttt{br.com.chat.client} (camada de rede e interface gráfica em Java Swing). A Figura~\ref{fig:arquitetura} ilustra a divisão de módulos e o mapeamento de threads em ambos os lados.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    box/.style={draw=accentblue, rounded corners=3pt, fill=blue!4, align=center, minimum width=2.8cm, minimum height=0.68cm, inner sep=3pt},
+    sbox/.style={draw=accentteal, rounded corners=3pt, fill=teal!5, align=center, minimum width=2.9cm, minimum height=0.68cm, inner sep=3pt},
+    pbox/.style={draw=accentamber, rounded corners=3pt, fill=orange!6, align=center, minimum width=2.6cm, minimum height=0.62cm, inner sep=3pt},
+    group/.style={draw=gray!65, dashed, rounded corners=4pt, inner sep=8pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=gray!80},
+    biarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick}
+]
+    % === CLIENTE ===
+    \node[box] (cmain) {\textbf{ClientMain}\\{\scriptsize Inicia GUI na EDT}};
+    \node[box, below=0.35cm of cmain] (cwin) {\textbf{ChatWindow} (Swing)\\{\scriptsize Thread \texttt{EDT}}};
+    \node[box, below=0.35cm of cwin] (cnet) {\textbf{ChatClient}\\{\scriptsize \texttt{chat-receiver} + \texttt{transferExecutor}}};
+    \draw[arr] (cmain) -- (cwin);
+    \draw[biarr, draw=accentblue] (cwin) -- node[right, font=\sffamily\scriptsize]{ClientListener} (cnet);
+
+    \begin{scope}[on background layer]
+        \node[group, fit=(cmain)(cwin)(cnet), label={[font=\sffamily\footnotesize\bfseries, text=accentblue]above:Cliente (\texttt{br.com.chat.client})}] (gcli) {};
+    \end{scope}
+
+    % === PROTOCOLO ===
+    \node[pbox, right=2.7cm of cwin, yshift=-0.15cm] (proto) {\textbf{Protocolo TCP}\\{\scriptsize \texttt{Command}, \texttt{ProtocolMessage}}\\ {\scriptsize \texttt{MessageFraming} (4B + UTF-8)}\\{\scriptsize \texttt{FileInfo} (buffer 64 KB)}};
+
+    % === SERVIDOR ===
+    \node[sbox, right=1.35cm of proto, yshift=1.15cm] (smain) {\textbf{ServerMain / ChatServer}\\{\scriptsize Thread \texttt{main} (\texttt{accept()})}};
+    \node[sbox, below=0.35cm of smain] (shand) {\textbf{ClientHandler} (pool)\\{\scriptsize \texttt{LOGIN}, \texttt{UPLOAD}, \texttt{DOWNLOAD}}\\ {\scriptsize + \texttt{writerTask} (\texttt{BlockingQueue})}};
+    \node[sbox, below=0.35cm of shand] (sstore) {\textbf{FileStorageManager}\\{\scriptsize Pasta central + \texttt{.part}}};
+    \node[sbox, below=0.35cm of sstore] (slog) {\textbf{ServerLogger}\\{\scriptsize \texttt{log\_servidor.txt}}};
+
+    \draw[arr] (smain) -- (shand);
+    \draw[arr] (shand) -- (sstore);
+    \draw[arr] (shand.east) to[out=0, in=0, looseness=0.7] (slog.east);
+
+    \begin{scope}[on background layer]
+        \node[group, fit=(smain)(shand)(sstore)(slog), label={[font=\sffamily\footnotesize\bfseries, text=accentteal]above:Servidor (\texttt{br.com.chat.server})}] (gsrv) {};
+    \end{scope}
+
+    % === CONEXÕES TCP ===
+    \draw[biarr, draw=accentamber, thick] (cnet.east) -- ++(0.3,0) |- ([yshift=0.22cm]proto.west) node[pos=0.73, above, fill=white, inner sep=1pt, font=\sffamily\scriptsize]{Canal Chat};
+    \draw[biarr, draw=accentamber, thick, dashed] (cnet.east) -- ++(0.3,0) |- ([yshift=-0.26cm]proto.west) node[pos=0.73, below, fill=white, inner sep=1pt, font=\sffamily\scriptsize]{Canal Arquivos};
+    \draw[biarr, draw=accentamber, thick] (proto.east) -- ++(0.45,0) |- (shand.west);
+\end{tikzpicture}%
+}
+\caption{Arquitetura em módulos/classes e organização das threads no cliente e no servidor.}
+\label{fig:arquitetura}
+\end{figure}
+
+As threads utilizadas no sistema têm papéis bem isolados para evitar bloqueios:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{Servidor -- Thread \texttt{main} (\texttt{ChatServer}):} mantém o laço de escuta em \texttt{accept()} do \texttt{ServerSocket} e despacha cada nova conexão TCP para o pool de threads.
+    \item \textbf{Servidor -- Pool \texttt{CachedThreadPool} (\texttt{ClientHandler}):} executa uma tarefa por conexão recebida, identificando pelo primeiro comando se o socket é de sessão de chat (\texttt{LOGIN}), envio (\texttt{UPLOAD}) ou transferência de saída (\texttt{DOWNLOAD}).
+    \item \textbf{Servidor -- Escritora por cliente (\texttt{writerTask}):} drena uma \texttt{BlockingQueue} exclusiva de cada usuário conectado, impedindo que um cliente com rede lenta trave o \textit{broadcast} dos demais.
+    \item \textbf{Servidor -- \texttt{server-shutdown}:} gancho de encerramento acionado ao parar o servidor (\texttt{Ctrl+C}) para fechar sockets e liberar recursos com segurança.
+    \item \textbf{Cliente -- \texttt{EDT} (Swing) e \texttt{chat-connector}:} a \texttt{EDT} cuida da interface, recebendo atualizações via \texttt{invokeLater}; a thread \texttt{chat-connector} executa a conexão e o \textit{handshake} sem congelar a tela.
+    \item \textbf{Cliente -- \texttt{chat-receiver} e \texttt{transferExecutor}:} \texttt{chat-receiver} lê continuamente mensagens do servidor; o pool \texttt{transferExecutor} executa envios de mensagens, uploads e downloads em conexões TCP paralelas, atualizando a barra de progresso a cada bloco.
+\end{itemize}
+
+\section{Protocolo de Aplicação e Fluxo de Upload}
+
+Sobre o fluxo contínuo do TCP, cada mensagem de controle é encapsulada em um \textit{frame} iniciado por um inteiro de 4 bytes (\textit{big-endian}) com o tamanho do \textit{payload} em bytes, seguido do texto UTF-8 no formato \texttt{COMANDO|campo1|campo2|...} (caracteres especiais \texttt{\textbackslash}, \texttt{|}, \texttt{\textbackslash n} e \texttt{\textbackslash r} são escapados). Antes dos bytes brutos de qualquer arquivo, o protocolo sempre envia o tamanho exato em bytes. A Tabela~\ref{tab:protocolo} resume todos os comandos implementados.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l c L{6.2cm} Y@{}}
+\toprule
+\textbf{Comando} & \textbf{Sentido} & \textbf{Formato real / Exemplo (\texttt{[4B]} + UTF-8)} & \textbf{Resposta esperada} \\
+\midrule
+\texttt{LOGIN} & C$\rightarrow$S & \texttt{LOGIN|Felipe} & \texttt{OK|Conectado...} ou \texttt{ERROR} \\
+\texttt{MSG} & C$\rightarrow$S & \texttt{MSG|mandei o arquivo da apresentação} & \texttt{BROADCAST} a todos \\
+\texttt{BROADCAST} & S$\rightarrow$C & \texttt{BROADCAST|Felipe|21:07:26|mandei...} & Exibição no chat (inclui \texttt{SISTEMA}) \\
+\texttt{USERS} & S$\rightarrow$C & \texttt{USERS|Cardoso|Felipe} & Atualiza lista de usuários \\
+\texttt{UPLOAD} & C$\rightarrow$S & \texttt{UPLOAD|Felipe|video.mp4|92714106} + \textit{bytes} & \texttt{OK|video.mp4|92714106} ou \texttt{ERROR} \\
+\texttt{NEW\_FILE} & S$\rightarrow$C & \texttt{NEW\_FILE|video.mp4|92714106|Felipe} & Aviso destacado no chat \\
+\texttt{FILE\_LIST} & S$\rightarrow$C & \texttt{FILE\_LIST|video.mp4|92714106|Felipe|...} & Atualiza tabela de arquivos \\
+\texttt{DOWNLOAD} & C$\rightarrow$S & \texttt{DOWNLOAD|Cardoso|video.mp4} & \texttt{OK|video.mp4|92714106} + \textit{bytes} ou \texttt{ERROR} \\
+\texttt{LOGOUT} & C$\rightarrow$S & \texttt{LOGOUT} & Encerra sessão e envia \texttt{USERS} \\
+\texttt{ERROR} & Ambos & \texttt{ERROR|DUPLICATE\_NICK|Nickname já em uso.} & Exibe alerta sem travar \\
+\bottomrule
+\end{tabularx}
+\caption{Especificação dos comandos e exemplos reais do protocolo de aplicação.}
+\label{tab:protocolo}
+\end{table}
+
+O fluxo completo de um upload -- desde a abertura do canal dedicado até a sincronização em tempo real com todos os clientes conectados -- é apresentado no diagrama de sequência da Figura~\ref{fig:sequencia}.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    actor/.style={draw=accentblue, fill=blue!5, rounded corners=2pt, minimum width=2.5cm, minimum height=0.58cm, align=center, font=\sffamily\scriptsize\bfseries},
+    msg/.style={-{Stealth[length=2mm]}, thick, draw=black!80},
+    ret/.style={-{Stealth[length=2mm]}, thick, dashed, draw=accentteal},
+    bcast/.style={-{Stealth[length=2mm]}, thick, draw=accentamber}
+]
+    \node[actor] (c1u) at (0,0) {Cliente A\\(Canal Upload)};
+    \node[actor, draw=accentteal, fill=teal!5] (srv) at (5.6,0) {Servidor TCP\\(Handler + Storage)};
+    \node[actor] (c1c) at (11.2,0) {Cliente A\\(Canal Chat)};
+    \node[actor] (c2c) at (14.4,0) {Cliente B\\(Canal Chat)};
+
+    % Linhas de vida
+    \draw[dashed, gray!70] (c1u.south) -- (0,-5.45);
+    \draw[dashed, gray!70] (srv.south) -- (5.6,-5.45);
+    \draw[dashed, gray!70] (c1c.south) -- (11.2,-5.45);
+    \draw[dashed, gray!70] (c2c.south) -- (14.4,-5.45);
+
+    % Mensagens
+    \draw[msg] (0,-0.85) -- node[above, fill=white, inner sep=1pt]{1. Nova conexão TCP + \texttt{UPLOAD|Felipe|video.mp4|92714106}} (5.6,-0.85);
+    \draw[msg] (0,-1.55) -- node[above, fill=white, inner sep=1pt]{2. Envio em blocos de 64 KB (atualiza progresso)} (5.6,-1.55);
+
+    \node[draw=accentteal, fill=teal!6, rounded corners=2pt, align=center, inner sep=3pt] at (5.6,-2.4)
+        {3. Grava em \texttt{.part}; ao completar 100\%,\\renomeia se duplicado e move para pasta central};
+
+    \draw[ret] (5.6,-3.3) -- node[above, fill=white, inner sep=1pt]{4. \texttt{OK|video.mp4|92714106} (fecha canal)} (0,-3.3);
+
+    \draw[bcast] (5.6,-3.95) -- node[above, pos=0.5, fill=white, inner sep=1pt]{5. \texttt{NEW\_FILE|video.mp4|92714106|Felipe}} (11.2,-3.95);
+    \draw[bcast] (5.6,-4.42) -- node[above, pos=0.81, fill=white, inner sep=1pt]{5. \texttt{NEW\_FILE|...}} (14.4,-4.42);
+
+    \draw[bcast] (5.6,-4.9) -- node[above, pos=0.5, fill=white, inner sep=1pt]{6. \texttt{FILE\_LIST|...} (lista atualizada)} (11.2,-4.9);
+    \draw[bcast] (5.6,-5.3) -- node[above, pos=0.81, fill=white, inner sep=1pt]{6. \texttt{FILE\_LIST|...}} (14.4,-5.3);
+\end{tikzpicture}%
+}
+\caption{Diagrama de sequência do upload de arquivo e propagação de \texttt{NEW\_FILE} e \texttt{FILE\_LIST}.}
+\label{fig:sequencia}
+\end{figure}
+
+\newpage
+\section{Decisões de Projeto}
+
+A Tabela~\ref{tab:decisoes} consolida as escolhas arquiteturais feitas ao longo do desenvolvimento e as justificativas técnicas que nortearam cada decisão.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L{3.1cm} L{4.2cm} Y@{}}
+\toprule
+\textbf{Decisão} & \textbf{Opção escolhida} & \textbf{Justificativa} \\
+\midrule
+Modelo de concorrência & Pool dinâmico (\texttt{CachedThreadPool}) no servidor + fila assíncrona (\texttt{BlockingQueue}) por cliente; threads separadas no cliente. & Atende múltiplos clientes e transferências simultâneas sem travar o laço principal nem a interface gráfica. A fila por cliente evita que um usuário com rede lenta atrase o \textit{broadcast} dos demais. \\
+\addlinespace[2pt]
+Delimitação das mensagens & Prefixo de tamanho de 4 bytes (\texttt{writeInt}) + \textit{payload} UTF-8 estruturado (\texttt{COMANDO|campos}) com escape. & Garante leitura exata dos limites de cada mensagem no fluxo contínuo do TCP, suporta acentos e símbolos sem ambiguidade e permite alternar diretamente para leitura binária pura em arquivos. \\
+\addlinespace[2pt]
+Canal de arquivos & Conexão TCP separada por transferência na mesma porta (\texttt{5000}) do servidor. & Mantém o canal principal do chat completamente livre durante envios de arquivos grandes ($\ge 50$~MB), evita multiplexação complexa de blocos e exige liberar apenas uma porta no firewall. \\
+\addlinespace[2pt]
+Tamanho do buffer de transferência & \textbf{64 KB} (\texttt{65.536} bytes). & Evita carregar arquivos inteiros em RAM, reduz chamadas de sistema frente a buffers pequenos (1--4~KB) e gera atualizações fluidas na barra de progresso (com \textit{throttling} de 50~ms na EDT). \\
+\addlinespace[2pt]
+Nomes duplicados (arquivos e nicknames) & \textbf{Nicknames:} recusados (\texttt{DUPLICATE\_NICK}, \textit{case-insensitive}). \textbf{Arquivos:} renomeados automaticamente (\texttt{nome (1).ext}). & Impede ambiguidade de identidade no chat e evita sobrescrever arquivos existentes ou corromper downloads concorrentes que estejam em andamento. \\
+\addlinespace[2pt]
+Proteção das estruturas compartilhadas & \texttt{ConcurrentHashMap} para clientes e arquivos, trava dedicada (\texttt{renameLock}) para resolução de nomes e \texttt{synchronized} no logger. & Permite leituras concorrentes rápidas com atomicidade no cadastro de nicknames (\texttt{putIfAbsent}), geração segura de nomes únicos e escrita sem intercalação no \texttt{log\_servidor.txt}. \\
+\addlinespace[2pt]
+Tratamento de transferência interrompida & Gravação em arquivo temporário \texttt{.part} (no servidor e no cliente) + \texttt{Files.move} apenas ao receber 100\% dos bytes. & Se a conexão cair antes de receber todos os bytes esperados, o bloco \texttt{finally} remove imediatamente o \texttt{.part}, evitando arquivos corrompidos na pasta central ou no destino do usuário. \\
+\bottomrule
+\end{tabularx}
+\caption{Principais decisões de projeto adotadas na implementação.}
+\label{tab:decisoes}
+\end{table}
+
+\section{Testes Realizados}
+
+Os testes de validação foram executados entre \textbf{duas máquinas distintas conectadas à distância via rede virtual Hamachi} (IPs \texttt{25.30.205.210} e \texttt{25.30.222.104}, porta \texttt{5000}), além de testes locais de validação de falhas. A Tabela~\ref{tab:testes} detalha os cenários avaliados.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} L{5.4cm} Y@{}}
+\toprule
+\textbf{Cenário} & \textbf{Resultado esperado} & \textbf{Resultado obtido} \\
+\midrule
+Chat entre dois clientes (\texttt{Felipe} e \texttt{Cardoso}) & Conexão simultânea, lista \texttt{USERS} atualizada e mensagens entregues em tempo real com horário. & Aprovado: ambos conectaram via Hamachi, visualizaram a lista sincronizada e trocaram mensagens sem atraso perceptível. \\
+\addlinespace[2pt]
+Upload de arquivo grande ($\ge 50$~MB) com chat ativo & Envio em blocos de 64~KB com progresso fluido, sem travar a GUI nem bloquear o envio de mensagens. & Aprovado: envio do vídeo \texttt{Desktop 2026.12.01 - 21.03.56.01.mp4} (\textbf{88,4~MB}) concluído com chat ativo e anúncio \texttt{NEW\_FILE} destacado. \\
+\addlinespace[2pt]
+Download com verificação de integridade & Download para pasta escolhida pelo usuário preservando tamanho exato e integridade do conteúdo. & Aprovado: \texttt{Cardoso} baixou os \textbf{88,4~MB} (92.714.106 bytes) e abriu o vídeo normalmente; PDFs e PNGs também validados. \\
+\addlinespace[2pt]
+Upload de nome de arquivo duplicado & Servidor renomeia automaticamente sem sobrescrever o arquivo original. & Aprovado: reenvios geraram \texttt{ComputacaoGrafica (1).pdf} e \texttt{Desktop ... (1).mp4} na pasta central. \\
+\addlinespace[2pt]
+Queda de cliente durante upload & Servidor detecta fim abrupto do fluxo, descarta o arquivo \texttt{.part}, registra erro no log e continua ativo. & Aprovado: encerramento durante upload de um \texttt{.mp4} gerou log \texttt{[UPLOAD] [ERRO]} e nenhum resíduo permaneceu em \texttt{servidor\_arquivos/}. \\
+\addlinespace[2pt]
+Servidor desligado / indisponível & Cliente exibe mensagem amigável de erro após timeout sem travar a interface. & Aprovado: exibido diálogo \textit{``Servidor indisponível''} e barra de status atualizada, permitindo nova tentativa. \\
+\addlinespace[2pt]
+Nickname duplicado & Servidor recusa a segunda conexão com \texttt{ERROR|DUPLICATE\_NICK} e preserva o usuário original. & Aprovado: tentativa de conectar como \texttt{Felipe} já ativo foi recusada com aviso imediato e registrada em log. \\
+\bottomrule
+\end{tabularx}
+\caption{Resumo dos cenários de teste executados e resultados obtidos.}
+\label{tab:testes}
+\end{table}
+
+As Figuras~\ref{fig:print1} e~\ref{fig:print2} ilustram a interface gráfica em funcionamento durante os testes (chat em tempo real, destaque de novos arquivos, barra de progresso e tratamento de erros).
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{Imagens/print_chat_upload.png}{%
+        \includegraphics[width=0.76\textwidth]{Imagens/print_chat_upload.png}%
+    }{%
+        \fbox{\parbox[c][2.5cm][c]{0.76\textwidth}{\centering\scriptsize\textbf{[Captura 1 -- Chat e Upload 88,4 MB]}\\Insira \texttt{Imagens/print\_chat\_upload.png}}}%
+    }
+    \caption{Interface do cliente durante chat e transferência de arquivo.}
+    \label{fig:print1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{Imagens/print_erros_log.png}{%
+        \includegraphics[width=0.96\textwidth]{Imagens/print_erros_log.png}%
+    }{%
+        \fbox{\parbox[c][2.0cm][c]{0.96\textwidth}{\centering\scriptsize\textbf{[Captura 2 -- Erros e Terminal do Servidor]}\\Insira \texttt{Imagens/print\_erros\_log.png}}}%
+    }
+    \caption{Registro de erros e operações no console do servidor.}
+    \label{fig:print2}
+\end{figure}
+
+\newpage
+\section{Trecho do Log Comentado}
+
+O trecho abaixo foi extraído diretamente do arquivo \texttt{log\_servidor.txt} gerado durante a sessão real entre duas máquinas conectadas via Hamachi em \texttt{01/12/2026}:
+
+\begin{lstlisting}
+[2026-12-01 20:56:23] [0.0.0.0:5000] [-] [SERVIDOR] [OK] Servidor iniciado. Pasta: ...\chat_trabalho\servidor_arquivos
+[2026-12-01 20:57:03] [25.30.205.210:58020] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:03:16] [25.30.222.104:62177] [Cardoso] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:03:36] [25.30.222.104:63355] [Cardoso] [UPLOAD] [OK] ComputacaoGrafica.pdf (199,4 KB)
+[2026-12-01 21:04:49] [25.30.205.210:59759] [Felipe] [DOWNLOAD] [OK] ComputacaoGrafica.pdf (199,4 KB)
+[2026-12-01 21:07:10] [25.30.205.210:63190] [Felipe] [UPLOAD] [OK] Desktop 2026.12.01 - 21.03.56.01.mp4 (88,4 MB)
+[2026-12-01 21:07:26] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (32 caracteres): mandei o arquivo da apresentação
+[2026-12-01 21:07:54] [25.30.222.104:54593] [Cardoso] [DOWNLOAD] [OK] Desktop 2026.12.01 - 21.03.56.01.mp4 (88,4 MB)
+[2026-12-01 21:08:01] [25.30.222.104:62177] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (2 caracteres): Ok
+[2026-12-01 21:09:57] [25.30.222.104:55806] [Felipe] [LOGIN] [ERRO] Nickname 'Felipe' já está em uso. Escolha outro.
+[2026-12-01 21:12:22] [25.30.205.210:62777] [Felipe] [UPLOAD] [OK] ComputacaoGrafica (1).pdf (199,4 KB)
+[2026-12-01 21:16:39] [25.30.222.104:55819] [Baidu Anti-virus] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:16:39] [25.30.222.104:55634] [Baidu Anti-virus] [UPLOAD] [ERRO] Upload interrompido de 'Apresentação 2.pptx...mp4'; arquivo parcial descartado (Conexão encerrada durante transferência de arquivo.)
+\end{lstlisting}
+
+\textbf{Análise das operações registradas:}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{3pt}
+    \item \textbf{Conexões separadas evidenciadas pelas portas efêmeras:} note que o chat de \texttt{Felipe} permanece na porta \texttt{58020}, enquanto seus uploads e downloads usam portas distintas (\texttt{59759}, \texttt{63190}, \texttt{62777}), comprovando o isolamento entre o canal de chat e o canal de arquivos.
+    \item \textbf{Transferência grande via rede remota:} às \texttt{21:07:10}, \texttt{Felipe} concluiu o upload de um vídeo de \textbf{88,4~MB}, avisou no chat e, 44 segundos depois, \texttt{Cardoso} concluiu o download integral do mesmo arquivo (\texttt{21:07:54}) e confirmou recebimento.
+    \item \textbf{Validações de erro e resiliência:} às \texttt{21:09:57}, uma tentativa de login duplicado com o nome \texttt{Felipe} foi recusada (\texttt{[LOGIN] [ERRO]}); às \texttt{21:12:22}, o reenvio do PDF foi salvo como \texttt{ComputacaoGrafica (1).pdf}; por fim, às \texttt{21:16:39}, o encerramento no meio do envio de um \texttt{.mp4} resultou no descarte imediato do arquivo parcial sem afetar a estabilidade do servidor.
+\end{itemize}
+
+\section{Limitações, Dificuldades e Melhorias Futuras}
+
+Durante o desenvolvimento e os testes entre máquinas distintas, a principal dificuldade prática foi a configuração de rede à distância: o Firewall do Windows bloqueava inicialmente as conexões TCP de entrada na porta \texttt{5000} sobre a interface virtual do Hamachi, exigindo a criação de regra explícita de liberação. Além disso, em túneis intermediados (\textit{relayed}) do Hamachi, a largura de banda oscila mais do que em uma LAN física, o que reforçou a importância de utilizar \textit{timeouts} adequados no servidor e transferência em blocos.
+
+Em termos de limitações do projeto atual, destacam-se: (i) ausência de histórico persistente de mensagens, usuários que entram depois não visualizam o que foi enviado enquanto estavam desconectados (cenário inclusive percebido durante os testes); (ii) metadados de autoria de arquivos não são persistidos entre reinicializações do servidor (arquivos pré-existentes na pasta passam a exibir autor \texttt{servidor}); (iii) a comunicação ocorre em texto claro sobre TCP puro, sem criptografia TLS; e (iv) a barra de progresso na interface gráfica é compartilhada entre transferências, exibindo a atualização mais recente quando há mais de um envio/download simultâneo.
+
+Como melhorias futuras, e o que faríamos diferente em uma evolução para produção, incluiríamos criptografia com \texttt{SSLSocket}/TLS, um banco leve (como SQLite) para persistir histórico de chat e metadados dos arquivos, controle de cancelamento/retomada (\textit{resume}) de transferências interrompidas e um painel com barras de progresso individuais por arquivo transferido.
+
+\end{document}

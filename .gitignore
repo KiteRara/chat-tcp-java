@@ -1,0 +1,15 @@
+# Arquivos compilados Java
+/out/
+/chat/
+*.class
+
+# Arquivos enviados durante testes (pasta gerada em tempo de execução pelo servidor)
+/servidor_arquivos/
+*.part
+
+# Arquivos auxiliares gerados pelo LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.toc
+relatorio/*.out
+relatorio/*.synctex.gz

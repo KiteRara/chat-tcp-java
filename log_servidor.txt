@@ -1,0 +1,63 @@
+[2026-12-01 20:39:40] [0.0.0.0:5000] [-] [SERVIDOR] [OK] Servidor iniciado. Pasta de arquivos: C:\Users\ipeal\Desktop\chat_trabalho\servidor_arquivos
+[2026-12-01 20:40:21] [127.0.0.1:53396] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 20:40:25] [127.0.0.1:53396] [Felipe] [MENSAGEM] [OK] Mensagem enviada (2 caracteres): oi
+[2026-12-01 20:40:25] [127.0.0.1:53396] [Felipe] [MENSAGEM] [OK] Mensagem enviada (2 caracteres): oi
+[2026-12-01 20:40:26] [127.0.0.1:53396] [Felipe] [MENSAGEM] [OK] Mensagem enviada (2 caracteres): oi
+[2026-12-01 20:41:33] [127.0.0.1:62541] [Felipe] [UPLOAD] [OK] Captura de tela 2026-09-10 122157.png (14,1 KB)
+[2026-12-01 20:41:55] [127.0.0.1:62545] [Felipe] [DOWNLOAD] [OK] Captura de tela 2026-09-10 122157.png (14,1 KB)
+[2026-12-01 20:42:33] [127.0.0.1:53396] [Felipe] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 20:56:23] [0.0.0.0:5000] [-] [SERVIDOR] [OK] Servidor iniciado. Pasta de arquivos: C:\Users\ipeal\Desktop\chat_trabalho\servidor_arquivos
+[2026-12-01 20:57:03] [25.30.205.210:58020] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:03:16] [25.30.222.104:62177] [Cardoso] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:03:21] [25.30.222.104:62177] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (7 caracteres): fala ae
+[2026-12-01 21:03:30] [25.30.222.104:62177] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (5 caracteres): carai
+[2026-12-01 21:03:36] [25.30.222.104:63355] [Cardoso] [UPLOAD] [OK] ComputacaoGrafica.pdf (199,4 KB)
+[2026-12-01 21:03:52] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (19 caracteres): faaaaaaaaala mestre
+[2026-12-01 21:04:07] [25.30.222.104:62177] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (23 caracteres): digitando alguma coiisa
+[2026-12-01 21:04:35] [25.30.205.210:59758] [Felipe] [UPLOAD] [OK] Captura de tela 2026-11-09 162746.png (189,5 KB)
+[2026-12-01 21:04:49] [25.30.205.210:59759] [Felipe] [DOWNLOAD] [OK] ComputacaoGrafica.pdf (199,4 KB)
+[2026-12-01 21:04:56] [25.30.222.104:54501] [Cardoso] [DOWNLOAD] [OK] Captura de tela 2026-11-09 162746.png (189,5 KB)
+[2026-12-01 21:06:19] [25.30.205.210:63184] [Felipe] [DOWNLOAD] [OK] ComputacaoGrafica.pdf (199,4 KB)
+[2026-12-01 21:07:09] [25.30.222.104:54588] [Cardoso] [DOWNLOAD] [OK] Captura de tela 2026-11-09 162746.png (189,5 KB)
+[2026-12-01 21:07:10] [25.30.205.210:63190] [Felipe] [UPLOAD] [OK] Desktop 2026.12.01 - 21.03.56.01.mp4 (88,4 MB)
+[2026-12-01 21:07:26] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (32 caracteres): mandei o arquivo da apresentação
+[2026-12-01 21:07:31] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (33 caracteres): se conseguir baixar você dá um ok
+[2026-12-01 21:07:54] [25.30.222.104:54593] [Cardoso] [DOWNLOAD] [OK] Desktop 2026.12.01 - 21.03.56.01.mp4 (88,4 MB)
+[2026-12-01 21:08:01] [25.30.222.104:62177] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (2 caracteres): Ok
+[2026-12-01 21:08:45] [25.30.222.104:62177] [Cardoso] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:09:05] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (12 caracteres): se eu mandar
+[2026-12-01 21:09:06] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (3 caracteres): msg
+[2026-12-01 21:09:10] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (23 caracteres): enquanto você está fora
+[2026-12-01 21:09:14] [25.30.205.210:58020] [Felipe] [MENSAGEM] [OK] Mensagem enviada (22 caracteres): você consegue ler dps?
+[2026-12-01 21:09:29] [25.30.222.104:54522] [Boludo] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:09:43] [25.30.222.104:54522] [Boludo] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:09:49] [25.30.222.104:55804] [Cardoso] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:09:54] [25.30.222.104:55804] [Cardoso] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:09:57] [25.30.222.104:55806] [Felipe] [LOGIN] [ERRO] Nickname 'Felipe' já está em uso. Escolha outro.
+[2026-12-01 21:10:02] [25.30.222.104:55807] [Felipe] [LOGIN] [ERRO] Nickname 'Felipe' já está em uso. Escolha outro.
+[2026-12-01 21:10:41] [25.30.222.104:55811] [bAikon] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:11:18] [25.30.222.104:55811] [bAikon] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:11:32] [25.30.222.104:55819] [Baidu Anti-virus] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:12:22] [25.30.205.210:62777] [Felipe] [UPLOAD] [OK] ComputacaoGrafica (1).pdf (199,4 KB)
+[2026-12-01 21:13:54] [25.30.205.210:62784] [Felipe] [UPLOAD] [OK] Desktop 2026.12.01 - 21.03.56.01 (1).mp4 (88,4 MB)
+[2026-12-01 21:13:54] [25.30.205.210:58020] [Felipe] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:13:58] [25.30.205.210:62785] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-01 21:14:53] [25.30.222.104:55632] [Baidu Anti-virus] [UPLOAD] [OK] MiniServidorArquivos.zip (884,7 KB)
+[2026-12-01 21:16:39] [25.30.222.104:55819] [Baidu Anti-virus] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-01 21:16:39] [25.30.222.104:55634] [Baidu Anti-virus] [UPLOAD] [ERRO] Upload interrompido de 'Apresentação 2.pptx e mais 19 páginas - Pessoal — Microsoft​ Edge 2026-11-17 17-37-02.mp4'; arquivo parcial descartado (Conexão encerrada durante transferência de arquivo.)
+[2026-12-02 15:26:57] [0.0.0.0:5000] [-] [SERVIDOR] [OK] Servidor iniciado. Pasta de arquivos: C:\Users\ipeal\Desktop\chat_trabalho\servidor_arquivos
+[2026-12-02 15:27:17] [127.0.0.1:54707] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-02 15:31:47] [127.0.0.1:63454] [Felipe] [LOGIN] [ERRO] Nickname 'Felipe' já está em uso. Escolha outro.
+[2026-12-02 23:17:35] [0.0.0.0:5000] [-] [SERVIDOR] [OK] Servidor iniciado. Pasta de arquivos: C:\Users\ipeal\Desktop\chat_trabalho\servidor_arquivos
+[2026-12-02 23:25:01] [127.0.0.1:58267] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-02 23:25:35] [25.30.222.104:60264] [Cardoso] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-02 23:25:42] [25.30.222.104:60264] [Cardoso] [MENSAGEM] [OK] Mensagem enviada (3 caracteres): Olá
+[2026-12-02 23:25:48] [127.0.0.1:58267] [Felipe] [MENSAGEM] [OK] Mensagem enviada (3 caracteres): Opa
+[2026-12-02 23:25:50] [127.0.0.1:58267] [Felipe] [MENSAGEM] [OK] Mensagem enviada (5 caracteres): Teste
+[2026-12-02 23:25:51] [127.0.0.1:58267] [Felipe] [MENSAGEM] [OK] Mensagem enviada (7 caracteres): coxinha
+[2026-12-02 23:27:10] [25.30.222.104:60266] [Cardoso] [UPLOAD] [OK] costa_do_pelicano.png (6,0 MB)
+[2026-12-02 23:28:34] [127.0.0.1:58267] [Felipe] [DESCONEXAO] [OK] Logout solicitado pelo cliente
+[2026-12-02 23:28:38] [127.0.0.1:61927] [Cardoso] [LOGIN] [ERRO] Nickname 'Cardoso' já está em uso. Escolha outro.
+[2026-12-02 23:28:44] [127.0.0.1:61928] [Felipe] [LOGIN] [OK] Cliente conectado ao chat
+[2026-12-02 23:29:46] [127.0.0.1:61937] [Felipe] [UPLOAD] [OK] Counter-strike 2 2026.11.14 - 15.43.12.01.mp4 (129,5 MB)
+[2026-12-02 23:31:40] [127.0.0.1:61928] [Felipe] [DESCONEXAO] [OK] Logout solicitado pelo cliente
