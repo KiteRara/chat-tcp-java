@@ -2,6 +2,9 @@
 
 Sistema cliente-servidor em Java puro (JDK padrão, sem dependências externas) para chat em grupo em tempo real e compartilhamento de arquivos de qualquer extensão, comunicando-se exclusivamente por **Sockets TCP**, com interface gráfica em **Java Swing** e registro completo de operações no servidor (`log_servidor.txt`).
 
+- **Vídeo de apresentação:** https://youtu.be/FN3TuIZEGXI
+- **Relatório técnico:** [relatorio/main.pdf](relatorio/main.pdf)
+
 ---
 
 ## Estrutura do Projeto
